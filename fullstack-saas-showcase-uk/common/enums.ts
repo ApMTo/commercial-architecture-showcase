@@ -1,0 +1,20 @@
+export enum UserRole {
+  SUPER_ADMIN = 'SUPER_ADMIN',
+  ORG_ADMIN = 'ORG_ADMIN',
+  DATA_MANAGER = 'DATA_MANAGER',
+  VIEWER = 'VIEWER',
+}
+
+export enum DatasetStatus {
+  DRAFT = 'DRAFT',
+  ACTIVE = 'ACTIVE',
+  ARCHIVED = 'ARCHIVED',
+  VALIDATION_FAILED = 'VALIDATION_FAILED',
+}
+
+export enum JobStatus {
+  PENDING = 'PENDING',
+  PROCESSING = 'PROCESSING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+}

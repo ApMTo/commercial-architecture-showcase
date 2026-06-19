@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id        String   @id @default(uuid())
+  slug      String   @unique
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  datasets  Dataset[]
+  auditLogs AuditLog[]
+
+  @@index([slug])
+}
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  passwordHash   String
+  firstName      String
+  lastName       String
+  role           String   @default("VIEWER")
+  isActive       Boolean  @default(true)
+  organizationId String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization   Organization?  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  datasets       Dataset[]      @relation("DatasetOwner")
+  refreshTokens  RefreshToken[]
+  auditLogs      AuditLog[]
+
+  @@index([organizationId])
+  @@index([email])
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model Dataset {
+  id             String        @id @default(uuid())
+  name           String
+  slug           String
+  description    String?
+  schema         String        @default("{}")
+  recordCount    Int           @default(0)
+  status         String        @default("DRAFT")
+  tags           String        @default("[]")
+  organizationId String
+  ownerId        String
+  indexedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner        User         @relation("DatasetOwner", fields: [ownerId], references: [id])
+  jobs         BackgroundJob[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+  @@index([organizationId, name])
+  @@index([ownerId])
+}
+
+model BackgroundJob {
+  id          String    @id @default(uuid())
+  type        String
+  queue       String
+  status      String    @default("PENDING")
+  payload     String    @default("{}")
+  result      String?
+  error       String?
+  attempts    Int       @default(0)
+  bullJobId   String?
+  datasetId   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  dataset Dataset? @relation(fields: [datasetId], references: [id], onDelete: SetNull)
+
+  @@index([queue, status])
+  @@index([datasetId])
+  @@index([bullJobId])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  action         String
+  entityType     String
+  entityId       String
+  metadata       String   @default("{}")
+  userId         String?
+  organizationId String?
+  createdAt      DateTime @default(now())
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, createdAt])
+  @@index([entityType, entityId])
+}

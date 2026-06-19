@@ -1,0 +1,70 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: saas
+      POSTGRES_PASSWORD: saas
+      POSTGRES_DB: saas
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U saas -d saas"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    command: ["node", "backend/dist/backend/main.js"]
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://saas:saas@postgres:5432/saas?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+      JWT_ACCESS_SECRET: showcase-access-secret
+      JWT_REFRESH_SECRET: showcase-refresh-secret
+      JWT_ACCESS_EXPIRY: 15m
+      CACHE_TTL_SECONDS: "300"
+      PORT: "3000"
+      RUN_SEED: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: ["node", "backend/dist/backend/worker.main.js"]
+    environment:
+      DATABASE_URL: postgresql://saas:saas@postgres:5432/saas?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_ENABLED: "true"
+      JWT_ACCESS_SECRET: showcase-access-secret
+      JWT_REFRESH_SECRET: showcase-refresh-secret
+      RUN_SEED: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+volumes:
+  pgdata:
