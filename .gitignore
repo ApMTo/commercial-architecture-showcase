@@ -22,3 +22,7 @@ yarn-debug.log*
 yarn-error.log*
 database/prisma/dev.db
 database/prisma/dev.db-journal
+
+frontend-architecture-showcase-germany/**/*.js
+frontend-architecture-showcase-germany/**/*.d.ts
+!frontend-architecture-showcase-germany/env.d.ts

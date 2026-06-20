@@ -1,27 +1,7 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true,
-    "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true,
-    "baseUrl": ".",
-    "paths": {
-      "@config-engine/*": ["config-engine/*"],
-      "@multi-tenant/*": ["multi-tenant/*"],
-      "@feature-flags/*": ["feature-flags/*"],
-      "@i18n/*": ["i18n/*"],
-      "@rbac-ui/*": ["rbac-ui/*"],
-      "@assets/*": ["assets/*"]
-    }
-  },
-  "include": ["src", "config-engine", "multi-tenant", "feature-flags", "i18n", "rbac-ui"]
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
 }

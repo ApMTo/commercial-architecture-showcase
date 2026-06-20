@@ -15,13 +15,19 @@ All code in this repository is written from scratch to demonstrate:
 - Scalability patterns
 - Frontend engineering practices
 
+### What this project deliberately omits
+
+- **No backend integration** — UI uses mock data; it is not connected to `fullstack-saas-showcase-uk`
+- **Limited automated tests** — coverage is focused on `config-engine`; no e2e suite
+- **No CI workflow** — build and test are local only (see root README for full scope notes)
+
 ---
 
 ## System Overview
 
 This project simulates the frontend architecture of a German municipal data platform serving multiple cities (Berlin, München, Hamburg) from a single codebase. Each tenant receives isolated configuration, branding, feature modules, and translations while sharing a unified application shell.
 
-**Stack:** React 18 · TypeScript · Vite · React Router 6
+**Stack:** Vue 3 · TypeScript · Vite · Vue Router 4
 
 ---
 
@@ -43,11 +49,11 @@ This project simulates the frontend architecture of a German municipal data plat
 
 | Module | Purpose |
 |--------|---------|
-| `multi-tenant/` | Tenant registry, context provider, subdomain simulation |
+| `multi-tenant/` | Tenant registry, reactive state, subdomain simulation |
 | `config-engine/` | Hierarchical config resolution via `getConfig(key, tenant)` |
 | `feature-flags/` | Per-tenant module availability, ordering, role gates |
 | `i18n/` | Translation layers with tenant overrides |
-| `rbac-ui/` | Mock Keycloak adapter, route guards, `<Can>` component |
+| `rbac-ui/` | Mock Keycloak adapter, navigation guards, `<Can>` component |
 | `assets/` | Tenant-specific branding assets |
 
 ---
@@ -67,7 +73,7 @@ import { getConfig } from './config-engine';
 const maxUpload = getConfig<number>('platform.maxUploadMb', 'berlin'); // 100
 ```
 
-Tenant switching is simulated via URL query parameter (`?tenant=berlin`) and propagates through React context to all subsystems.
+Tenant switching is simulated via URL query parameter (`?tenant=berlin`) and propagates through shared reactive state to all subsystems.
 
 ---
 
@@ -83,7 +89,7 @@ Tenant switching is simulated via URL query parameter (`?tenant=berlin`) and pro
 
 ### RBAC Layers
 
-1. **Route guards** (`ProtectedRoute`) — module availability + authentication + role
+1. **Navigation guards** (`router.beforeEach`) — module availability + authentication + role
 2. **Component guards** (`<Can permission="...">`) — fine-grained UI rendering
 3. **Feature flags** — module-level role restrictions before route evaluation
 
@@ -112,7 +118,7 @@ Berlin enables Digital Twin; Hamburg disables User Management — demonstrating 
 - Resolved config trees are memoized per tenant with explicit cache invalidation
 - Translation dictionaries are computed once per tenant/locale change
 - CSS custom properties injected at root for zero re-render theme switching
-- Feature flag resolution is pure and memoized in hooks
+- Feature flag resolution is pure and exposed via composables
 
 ---
 
@@ -120,7 +126,7 @@ Berlin enables Digital Twin; Hamburg disables User Management — demonstrating 
 
 | Decision | Rationale |
 |----------|-----------|
-| React hooks over class components | Aligns with modern enterprise frontend teams |
+| Vue 3 composables over global stores | Lightweight shared state without extra dependencies |
 | Separate packages per concern | Enables independent testing and future extraction to npm packages |
 | Dot-notation config keys | Matches runtime config services (Consul, etcd) used in production |
 | Mock Keycloak vs real OIDC | Demonstrates integration patterns without external dependencies |
@@ -160,10 +166,10 @@ npm run build
 ```
 frontend-architecture-showcase-germany/
 ├── config-engine/     # getConfig(), merge utilities, layer definitions
-├── multi-tenant/      # Tenant registry and React context
+├── multi-tenant/      # Tenant registry and composables
 ├── feature-flags/     # Module registry and access control
 ├── i18n/              # Translation catalog and resolver
-├── rbac-ui/           # Auth provider, guards, Keycloak adapter
+├── rbac-ui/           # Auth state, guards, Keycloak adapter, Can.vue
 ├── assets/            # SVG branding per city
 ├── src/               # Application shell, pages, layout
 └── README.md

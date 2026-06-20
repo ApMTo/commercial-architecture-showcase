@@ -1,3 +1,4 @@
-export { I18nProvider, useI18n } from './i18n-context';
+export { useI18n } from './use-i18n';
+export { locale, setLocale, t, translations } from './i18n-state';
 export { translate, resolveTranslations } from './i18n-resolver';
 export type { SupportedLocale, TranslationDictionary } from './types';

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { computed, type ComputedRef } from 'vue';
 import {
   getAvailableModules,
   isModuleAccessible,
@@ -6,38 +6,29 @@ import {
   type AppModule,
   type ModuleDefinition,
 } from './feature-flag-registry';
-import { useTenant } from '../multi-tenant/tenant-context';
-import { useAuth } from '../rbac-ui/auth-context';
+import { tenantId } from '../multi-tenant/tenant-state';
+import { authUser, isAuthenticated } from '../rbac-ui/auth-state';
 
 export function useFeatureFlags() {
-  const { tenantId } = useTenant();
-  const { user, isAuthenticated } = useAuth();
+  const modules = computed(() => resolveFeatureFlags(tenantId.value).modules);
 
-  const state = useMemo(
-    () => resolveFeatureFlags(tenantId),
-    [tenantId],
-  );
-
-  const availableModules = useMemo(
-    () => getAvailableModules(tenantId, user?.role),
-    [tenantId, user?.role],
+  const availableModules = computed(() =>
+    getAvailableModules(tenantId.value, authUser.value?.role),
   );
 
   const canAccessModule = (moduleId: AppModule): boolean => {
-    if (!user) {
-      return isModuleAccessible(tenantId, moduleId, 'viewer', isAuthenticated);
-    }
-    return isModuleAccessible(tenantId, moduleId, user.role, isAuthenticated);
+    const role = authUser.value?.role ?? 'viewer';
+    return isModuleAccessible(tenantId.value, moduleId, role, isAuthenticated.value);
   };
 
   return {
-    modules: state.modules,
+    modules,
     availableModules,
     canAccessModule,
   };
 }
 
-export function useModuleDefinition(moduleId: AppModule): ModuleDefinition | undefined {
+export function useModuleDefinition(moduleId: AppModule): ComputedRef<ModuleDefinition | undefined> {
   const { modules } = useFeatureFlags();
-  return modules[moduleId];
+  return computed(() => modules.value[moduleId]);
 }

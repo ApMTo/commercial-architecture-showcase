@@ -1,6 +1,6 @@
 # Fullstack SaaS Showcase — UK
 
-Production-grade fullstack SaaS architecture demonstrating enterprise patterns for multi-tenant data management platforms.
+Enterprise-style fullstack SaaS architecture demonstrating patterns for multi-tenant data management platforms.
 
 ## IMPORTANT DISCLAIMER
 
@@ -14,6 +14,14 @@ All code in this repository is written from scratch to demonstrate:
 - Architectural decisions
 - Scalability patterns
 - Fullstack engineering practices
+
+### What this project deliberately omits
+
+- **No production operations layer** — no OpenAPI/Swagger docs, rate limiting, metrics, tracing, or deployment pipeline
+- **Illustrative scale** — integration tests prove key flows; this is not load-tested or stress-tested
+- **Standalone backend** — not wired to `frontend-architecture-showcase-germany` (that project is a separate frontend showcase)
+
+See the [root README](../README.md#scope-and-intentional-limitations) for the full reviewer scope table.
 
 ---
 

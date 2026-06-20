@@ -1,22 +1,19 @@
-import { useMemo } from 'react';
+import { computed, type ComputedRef } from 'vue';
 import { getConfig, buildResolvedConfig } from './get-config';
-import { useTenant } from '../multi-tenant/tenant-context';
+import { tenantId } from '../multi-tenant/tenant-state';
 import type { TenantId } from '../multi-tenant/types';
 
-export function useConfig<T = unknown>(key: string): T {
-  const { tenantId } = useTenant();
-
-  return useMemo(() => getConfig<T>(key, tenantId), [key, tenantId]);
+export function useConfig<T = unknown>(key: string): ComputedRef<T> {
+  return computed(() => getConfig<T>(key, tenantId.value));
 }
 
-export function useResolvedConfig(): Record<string, unknown> {
-  const { tenantId } = useTenant();
-  return useMemo(() => buildResolvedConfig(tenantId), [tenantId]);
+export function useResolvedConfig(): ComputedRef<Record<string, unknown>> {
+  return computed(() => buildResolvedConfig(tenantId.value));
 }
 
-export function createConfigAccessor(tenantId: TenantId) {
+export function createConfigAccessor(tenant: TenantId) {
   return {
-    get: <T = unknown>(key: string) => getConfig<T>(key, tenantId),
-    getAll: () => buildResolvedConfig(tenantId),
+    get: <T = unknown>(key: string) => getConfig<T>(key, tenant),
+    getAll: () => buildResolvedConfig(tenant),
   };
 }
